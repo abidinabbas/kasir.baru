@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" id="metaTheme" />
+  <title>KOPI OPUNG — Kasir</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("kasir-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+        else document.documentElement.setAttribute("data-theme", "light");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <style>
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --pos-green: #22a055;
+      --pos-green-hover: #1b8f49;
+      --pos-green-soft: #e8f5ec;
+      --pos-yellow: #f5c542;
+      --pos-yellow-hover: #e6b535;
+      --pos-red: #e53935;
+      --pos-bg: #f4f6f8;
+      --pos-surface: #ffffff;
+      --pos-border: #e8eaed;
+      --pos-text: #1a1d21;
+      --pos-muted: #5f6368;
+      --pos-muted2: #9aa0a6;
+      --pos-topbar-h: 52px;
+      --radius: 10px;
+      --radius-sm: 8px;
+      --pos-pad: clamp(12px, 2.5vw, 20px);
+      --touch-min: 40px;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --pos-green: #34d399;
+      --pos-green-hover: #2bbd88;
+      --pos-green-soft: #064e3b;
+      --pos-yellow: #fbbf24;
+      --pos-yellow-hover: #f59e0b;
+      --pos-red: #f87171;
+      --pos-bg: #0f1419;
+      --pos-surface: #1a222d;
+      --pos-border: #2d3748;
+      --pos-text: #f1f5f9;
+      --pos-muted: #94a3b8;
+      --pos-muted2: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--pos-bg);
+      color: var(--pos-text);
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    button,
+    input,
+    select,
+    .cat-pill,
+    .pcard {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pos-icon-btn,
+    .theme-btn,
+    .pos-menu-ico,
+    .cart-mini-btn,
+    .pcard-btn,
+    .aqbtn,
+    .cash-quick-btn,
+    .cat-pill,
+    .btn-pay,
+    .btn-yellow,
+    .btn-plus,
+    .modal-close {
+      min-height: var(--touch-min);
+      min-width: var(--touch-min);
+    }
+
+    .cat-pill {
+      min-width: auto;
+    }
+
+    .btn-pay,
+    .btn-yellow {
+      min-width: auto;
+    }
+
+    .pay-select,
+    .cash-received,
+    .pos-search input {
+      min-height: var(--touch-min);
+    }
+
+    .pos-app {
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* —— Top bar —— */
+    .pos-topbar {
+      flex-shrink: 0;
+      height: var(--pos-topbar-h);
+      min-height: var(--pos-topbar-h);
+      background: var(--pos-surface);
+      border-bottom: 1px solid var(--pos-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px 0 12px;
+      gap: 12px;
+    }
+
+    .pos-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pos-menu-ico {
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--pos-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .pos-menu-ico:hover { background: var(--pos-bg); color: var(--pos-text); }
+
+    .pos-crumb {
+      font-size: 0.8125rem;
+      color: var(--pos-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pos-crumb strong { color: var(--pos-text); font-weight: 600; }
+
+    .pos-crumb-time {
+      display: block;
+      font-size: 0.6875rem;
+      color: var(--pos-muted2);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pos-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pos-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      border: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+      cursor: default;
+      max-width: 220px;
+    }
+
+    .pos-avatar {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--pos-green-soft);
+      border: 2px solid var(--pos-green);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--pos-green);
+    }
+
+    .pos-avatar img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 1;
+    }
+
+    .pos-avatar img.is-loaded { opacity: 1; }
+
+    .pos-user-txt {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .pos-user-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--pos-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pos-user-sub {
+      font-size: 0.625rem;
+      color: var(--pos-muted2);
+    }
+
+    .pos-icon-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--pos-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .pos-icon-btn:hover { background: var(--pos-bg); color: var(--pos-text); }
+
+    .pos-bell-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      background: var(--pos-red);
+      border-radius: 50%;
+      border: 2px solid var(--pos-surface);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 4px;
+      min-height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+      color: var(--pos-muted);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover { border-color: var(--pos-green); color: var(--pos-green); }
+
+    .theme-ico-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--pos-bg);
+      display: grid;
+      place-items: center;
+    }
+
+    .theme-ico-stage { position: relative; width: 18px; height: 18px; }
+
+    .theme-sym {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      transition: opacity 0.25s ease, transform 0.3s ease;
+    }
+
+    .theme-sym svg { width: 18px; height: 18px; display: block; }
+
+    .theme-sym--sun { color: var(--pos-green); }
+    .theme-sym--sun svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-sym--moon { color: #6366f1; }
+    .theme-sym--moon svg { fill: currentColor; stroke: none; }
+
+    html[data-theme="light"] #themeBtn .theme-sym--sun { opacity: 1; transform: scale(1); }
+    html[data-theme="light"] #themeBtn .theme-sym--moon { opacity: 0; transform: scale(0.8); pointer-events: none; }
+    html[data-theme="dark"] #themeBtn .theme-sym--moon { opacity: 1; transform: scale(1); color: #fde68a; }
+    html[data-theme="dark"] #themeBtn .theme-sym--sun { opacity: 0; transform: scale(0.8); pointer-events: none; }
+
+    /* —— Main split —— */
+    .pos-work {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left: cart */
+    .pos-cart-col {
+      width: clamp(260px, 32%, 400px);
+      flex-shrink: 0;
+      background: var(--pos-surface);
+      border-right: 1px solid var(--pos-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .pos-cart-head {
+      padding: 16px 16px 10px;
+      flex-shrink: 0;
+    }
+
+    .pos-cart-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .pos-cart-sub {
+      font-size: 0.75rem;
+      color: var(--pos-muted);
+      margin-top: 4px;
+    }
+
+    .pos-cart-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 16px;
+    }
+
+    .cart-line {
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--pos-border);
+    }
+
+    .cart-line-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .cart-line-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--pos-text);
+      line-height: 1.3;
+    }
+
+    .cart-line-price {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--pos-text);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .cart-line-note {
+      font-size: 0.75rem;
+      color: var(--pos-muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .cart-line-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .cart-mini-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--pos-border);
+      background: var(--pos-bg);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--pos-text);
+    }
+
+    .cart-mini-btn:hover { border-color: var(--pos-green); color: var(--pos-green); }
+
+    .cart-qty {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      min-width: 1.5rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cart-empty {
+      padding: 24px 0;
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--pos-muted2);
+    }
+
+    .pos-cart-foot {
+      flex-shrink: 0;
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .cart-total-lbl { font-size: 0.875rem; font-weight: 600; }
+    .cart-total-val { font-size: 1.125rem; font-weight: 800; color: var(--pos-green); font-variant-numeric: tabular-nums; }
+
+    .pay-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--pos-border);
+      background: var(--pos-bg);
+      font: inherit;
+      font-size: 0.8125rem;
+      color: var(--pos-text);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .cash-panel {
+      margin-bottom: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--pos-border);
+      background: var(--pos-bg);
+    }
+
+    .cash-panel[hidden] { display: none !important; }
+
+    .cash-panel-lbl {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--pos-muted);
+      margin-bottom: 6px;
+    }
+
+    .cash-received {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--pos-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cash-received:focus {
+      outline: none;
+      border-color: var(--pos-green);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--pos-green) 18%, transparent);
+    }
+
+    .cash-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cash-quick-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--pos-text);
+      cursor: pointer;
+    }
+
+    .cash-quick-btn:hover {
+      border-color: var(--pos-green);
+      color: var(--pos-green);
+    }
+
+    .cash-change-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--pos-border);
+    }
+
+    .cash-change-lbl { font-size: 0.8125rem; font-weight: 600; color: var(--pos-muted); }
+
+    .cash-change-val {
+      font-size: 1.0625rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--pos-muted2);
+    }
+
+    .cash-change-val.is-ok { color: var(--pos-green); }
+    .cash-change-val.is-short { color: var(--pos-red); font-size: 0.875rem; }
+
+    .struk-pay--change .struk-pay-val { color: var(--pos-green); font-size: 1.05rem; }
+
+    .cart-links {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .cart-link {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--pos-green);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 6px 0;
+      text-align: left;
+      line-height: 1.35;
+      white-space: normal;
+    }
+
+    .cart-link:hover { color: var(--pos-green-hover); }
+
+    .cart-link:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+      text-decoration: none;
+    }
+
+    /* Right: catalog */
+    .pos-catalog-col {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--pos-bg);
+    }
+
+    .pos-catalog-inner {
+      flex: 1 1 0;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px 0;
+      overflow: hidden;
+    }
+
+    .pos-search {
+      flex-shrink: 0;
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .cat-pills {
+      flex-shrink: 0;
+    }
+
+    .pos-search svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      stroke: var(--pos-muted2);
+      fill: none;
+      stroke-width: 2;
+      pointer-events: none;
+    }
+
+    .pos-search input {
+      width: 100%;
+      padding: 12px 14px 12px 44px;
+      border-radius: var(--radius);
+      border: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+      font: inherit;
+      font-size: 0.875rem;
+      color: var(--pos-text);
+    }
+
+    .pos-search input::placeholder { color: var(--pos-muted2); }
+
+    .pos-search input:focus {
+      outline: none;
+      border-color: var(--pos-green);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--pos-green) 18%, transparent);
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      max-width: 100%;
+    }
+
+    .cat-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--pos-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pill:hover { border-color: var(--pos-green); color: var(--pos-green); }
+
+    .cat-pill.is-active {
+      background: var(--pos-green);
+      border-color: var(--pos-green);
+      color: #fff;
+    }
+
+    .product-grid {
+      flex: 1 1 auto;
+      min-height: 200px;
+      overflow-x: hidden;
+      overflow-y: scroll;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      align-content: start;
+      padding-bottom: 10px;
+      touch-action: pan-y;
+    }
+
+    .pcard {
+      background: var(--pos-surface);
+      border: 1px solid var(--pos-border);
+      border-radius: var(--radius);
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      min-height: 168px;
+      touch-action: manipulation;
+    }
+
+    .pcard:hover {
+      border-color: color-mix(in srgb, var(--pos-green) 45%, var(--pos-border));
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--pos-green) 12%, transparent);
+    }
+
+    .pcard.row-updated { animation: rowPulse 0.45s ease; }
+
+    @keyframes rowPulse {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pos-green) 35%, transparent); }
+      100% { box-shadow: 0 0 0 10px transparent; }
+    }
+
+    .pcard-thumb {
+      height: 72px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(145deg, var(--pos-green-soft), var(--pos-bg));
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .pcard-name {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--pos-text);
+      line-height: 1.25;
+      min-height: 2.5em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pcard-price {
+      font-size: 0.75rem;
+      color: var(--pos-muted);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pcard-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 10px;
+    }
+
+    .pcard-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--pos-border);
+      background: var(--pos-bg);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--pos-text);
+    }
+
+    .pcard-btn:hover { border-color: var(--pos-green); color: var(--pos-green); }
+
+    .pcard-qty {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      min-width: 1.25rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pcard-qty.bump { animation: numBump 0.26s ease; }
+
+    @keyframes numBump {
+      45% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    .catalog-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 0;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      margin-top: auto;
+      background: var(--pos-bg);
+      border-top: 1px solid var(--pos-border);
+    }
+
+    .btn-pay {
+      padding: 12px 28px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--pos-green);
+      color: #fff;
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-pay:hover:not(:disabled) { background: var(--pos-green-hover); }
+    .btn-pay:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-yellow {
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--pos-yellow);
+      color: #1a1404;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-yellow:hover { background: var(--pos-yellow-hover); }
+
+    .btn-plus {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--pos-green);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 300;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .btn-plus:hover { background: var(--pos-green-hover); }
+
+    /* Addons in cart */
+    .addon-block {
+      margin-top: 8px;
+      padding: 8px 0 0;
+      border-top: 1px solid var(--pos-border);
+    }
+
+    .addon-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      margin-top: 6px;
+    }
+
+    .addon-check { width: 14px; height: 14px; accent-color: var(--pos-green); cursor: pointer; }
+
+    .addon-label { flex: 1; min-width: 0; color: var(--pos-muted); cursor: pointer; }
+
+    .addon-mini {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .aqbtn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal[hidden] { display: none !important; }
+
+    .modal-back {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 20, 25, 0.45);
+    }
+
+    .modal-card {
+      position: relative;
+      z-index: 1;
+      width: min(440px, 100%);
+      max-height: min(85dvh, 640px);
+      background: var(--pos-surface);
+      border-radius: 14px;
+      border: 1px solid var(--pos-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--pos-border);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: var(--pos-bg);
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+      color: var(--pos-muted);
+    }
+
+    .modal-close:hover { color: var(--pos-text); }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .story-content { font-size: 0.8125rem; color: var(--pos-muted); line-height: 1.55; }
+
+    .struk-stack { display: flex; flex-direction: column; gap: 0; }
+
+    .struk-when {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--pos-text);
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--pos-border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .struk-when-dot { margin: 0 0.35em; color: var(--pos-muted2); }
+
+    .struk-ul { list-style: none; }
+
+    .struk-li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--pos-border);
+    }
+
+    .struk-li-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .struk-li-name { font-weight: 600; font-size: 0.8125rem; }
+    .struk-li-qty { font-size: 0.75rem; color: var(--pos-muted2); font-variant-numeric: tabular-nums; }
+    .struk-li-addon { font-size: 0.75rem; color: var(--pos-muted); margin-top: 4px; }
+
+    .struk-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--pos-border);
+    }
+
+    .struk-total-lbl { font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; color: var(--pos-muted2); }
+    .struk-sum { font-size: 1.05rem; font-weight: 800; color: var(--pos-green); font-variant-numeric: tabular-nums; }
+
+    .struk-pay {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--pos-border);
+      font-size: 0.8125rem;
+    }
+
+    .struk-pay-lbl { color: var(--pos-muted); font-weight: 500; }
+    .struk-pay-val { font-weight: 700; color: var(--pos-text); }
+
+    .hist-daily {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      border-radius: var(--radius);
+      background: var(--pos-green-soft);
+      border: 1px solid color-mix(in srgb, var(--pos-green) 28%, var(--pos-border));
+    }
+
+    .hist-daily-lbl {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pos-green);
+    }
+
+    .hist-daily-meta {
+      font-size: 0.75rem;
+      color: var(--pos-muted);
+    }
+
+    .hist-daily-sum {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--pos-green);
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+
+    .hist-daily-sold {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed color-mix(in srgb, var(--pos-green) 35%, var(--pos-border));
+    }
+
+    .hist-daily-sold-lbl {
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--pos-muted);
+      margin-bottom: 8px;
+    }
+
+    .hist-daily-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .hist-daily-li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.8125rem;
+      color: var(--pos-text);
+    }
+
+    .hist-daily-li-name {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .hist-daily-li-name.is-addon {
+      padding-left: 10px;
+      color: var(--pos-muted);
+      font-size: 0.75rem;
+    }
+
+    .hist-daily-li-name.is-addon::before {
+      content: "↳ ";
+      opacity: 0.7;
+    }
+
+    .hist-daily-li-qty {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      color: var(--pos-green);
+    }
+
+    .hist-hint {
+      font-size: 0.75rem;
+      color: var(--pos-muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .hist-hint code { font-family: ui-monospace, monospace; font-size: 0.85em; }
+
+    .hist-sync-meta {
+      font-size: 0.6875rem;
+      color: var(--pos-muted);
+      margin: -4px 0 12px;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--pos-bg);
+      border: 1px solid var(--pos-border);
+      word-break: break-all;
+    }
+
+    .hist-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .hist-empty { text-align: center; color: var(--pos-muted2); font-size: 0.8125rem; padding: 16px; }
+
+    .hist-card {
+      border: 1px solid var(--pos-border);
+      border-radius: 10px;
+      background: var(--pos-bg);
+      overflow: hidden;
+    }
+
+    .hist-card > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      font-size: 0.8125rem;
+      user-select: none;
+    }
+
+    .hist-card > summary::-webkit-details-marker { display: none; }
+
+    .hist-card > summary::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 2px solid var(--pos-muted2);
+      border-bottom: 2px solid var(--pos-muted2);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .hist-card[open] > summary::after { transform: rotate(225deg); }
+
+    .hist-card-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+    .hist-card-date { font-weight: 600; color: var(--pos-text); }
+    .hist-card-time { font-size: 0.6875rem; color: var(--pos-muted2); font-variant-numeric: tabular-nums; }
+    .hist-card-sum { font-weight: 800; color: var(--pos-green); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+
+    .hist-card-body { padding: 0 12px 12px; border-top: 1px solid var(--pos-border); }
+
+    .hist-card-del {
+      margin-top: 10px;
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--pos-red);
+      cursor: pointer;
+    }
+
+    .hist-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+    .hist-save-btn, .hist-clear-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hist-save-btn {
+      border: 1px solid var(--pos-border);
+      background: var(--pos-bg);
+      color: var(--pos-text);
+    }
+
+    .hist-save-btn:hover { border-color: var(--pos-green); }
+    .hist-save-btn:disabled { opacity: 0.45; pointer-events: none; }
+
+    .hist-clear-btn {
+      border: 1px dashed var(--pos-border);
+      background: transparent;
+      color: var(--pos-muted);
+    }
+
+    /* —— Responsif: desktop, tablet, HP —— */
+    @media (min-width: 840px) {
+      .pos-work {
+        flex-direction: row;
+        align-items: stretch;
+      }
+
+      .pos-cart-col {
+        width: clamp(260px, 28vw, 380px);
+        max-height: none;
+        border-bottom: none;
+        border-right: 1px solid var(--pos-border);
+      }
+
+      .pos-catalog-col {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .pos-catalog-inner {
+        flex: 1 1 0;
+        min-height: 0;
+      }
+
+      .product-grid {
+        min-height: 180px;
+      }
+    }
+
+    /* Tablet 10" (Vava X1 ~1280×800, 1024×768 landscape) */
+    @media (min-width: 800px) and (max-height: 920px) {
+      .pos-work {
+        flex-direction: row;
+      }
+
+      .pos-cart-col {
+        width: 240px;
+        min-width: 240px;
+        max-width: 260px;
+        flex-shrink: 0;
+      }
+
+      .pos-catalog-inner {
+        padding: 10px 12px 0;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        min-height: 260px;
+      }
+
+      .pcard {
+        min-height: 138px;
+        padding: 8px;
+      }
+
+      .pcard-thumb {
+        height: 52px;
+        font-size: 1.5rem;
+      }
+
+      .pcard-name {
+        font-size: 0.75rem;
+        min-height: 2.2em;
+      }
+
+      .catalog-bar {
+        padding: 10px 0;
+        gap: 8px;
+      }
+
+      .btn-pay {
+        flex: 1;
+        max-width: 200px;
+        min-height: 48px;
+      }
+
+      .btn-yellow,
+      .btn-plus {
+        min-height: 48px;
+        min-width: 48px;
+      }
+    }
+
+    /* Tablet (iPad / Tab): perbaikan layout dua kolom */
+    @media (min-width: 600px) and (max-width: 1400px) {
+      .pos-topbar {
+        flex-wrap: nowrap;
+        height: 52px;
+        min-height: 52px;
+        padding-top: 0;
+      }
+
+      .pos-cart-col {
+        width: clamp(220px, 30%, 300px);
+      }
+
+      .pos-cart-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 10px;
+        min-height: 220px;
+      }
+
+      .pcard {
+        min-height: 152px;
+      }
+
+      .pcard-btn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+      }
+
+      .catalog-bar {
+        flex-shrink: 0;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+      }
+
+      .btn-pay {
+        min-width: 120px;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .pos-topbar {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .pos-catalog-inner {
+        padding: 16px 24px 0;
+      }
+
+      .catalog-bar {
+        padding: 14px 24px;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+        gap: 14px;
+      }
+
+      .pcard {
+        min-height: 176px;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      }
+    }
+
+    /* Tablet portrait & HP: keranjang di atas, menu di bawah */
+    @media (max-width: 839px) {
+      :root {
+        --touch-min: 44px;
+        --pos-topbar-h: auto;
+      }
+
+      .pos-topbar {
+        flex-wrap: wrap;
+        min-height: var(--pos-topbar-h);
+        height: auto;
+        padding: 8px 10px;
+        padding-top: max(8px, env(safe-area-inset-top));
+        gap: 8px;
+      }
+
+      .pos-topbar-left {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .pos-topbar-right {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+
+      .pos-work {
+        flex-direction: column;
+      }
+
+      .pos-cart-col {
+        width: 100%;
+        max-width: none;
+        flex-shrink: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--pos-border);
+        max-height: min(42dvh, 340px);
+      }
+
+      .pos-catalog-col {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .pos-catalog-inner {
+        flex: 1 1 0;
+        min-height: 0;
+        padding: 12px var(--pos-pad) 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .product-grid {
+        flex: 1 1 auto;
+        min-height: 180px;
+      }
+
+      .catalog-bar {
+        padding: 10px 0;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+        margin-top: auto;
+        flex-wrap: wrap;
+        justify-content: stretch;
+        gap: 8px;
+      }
+
+      .btn-pay {
+        flex: 1;
+        min-width: 0;
+        order: 1;
+      }
+
+      .btn-yellow {
+        flex: 0 1 auto;
+        order: 0;
+      }
+
+      .btn-plus {
+        order: 2;
+        flex-shrink: 0;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+        gap: 10px;
+      }
+
+      .pcard {
+        min-height: 150px;
+        padding: 8px;
+      }
+
+      .pcard-thumb {
+        height: 60px;
+        font-size: 1.65rem;
+      }
+
+      .cat-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        margin-bottom: 12px;
+      }
+
+      .cat-pills::-webkit-scrollbar {
+        display: none;
+      }
+
+      .pos-cart-head,
+      .pos-cart-scroll,
+      .pos-cart-foot {
+        padding-left: var(--pos-pad);
+        padding-right: var(--pos-pad);
+      }
+
+      .pos-cart-foot {
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+
+      .modal {
+        padding: 0;
+        align-items: flex-end;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 100%;
+        max-height: min(92dvh, 100%);
+        border-radius: 16px 16px 0 0;
+        margin-top: auto;
+      }
+    }
+
+    /* HP kecil */
+    @media (max-width: 479px) {
+      .pos-menu-ico {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+      }
+
+      .pos-icon-btn,
+      .theme-btn {
+        width: 40px;
+        min-width: 40px;
+      }
+
+      .theme-label {
+        display: none;
+      }
+
+      .theme-btn {
+        padding: 4px;
+        border-radius: var(--radius-sm);
+      }
+
+      .pos-user {
+        max-width: 140px;
+        padding-right: 8px;
+      }
+
+      .pos-user-sub {
+        display: none;
+      }
+
+      .pos-crumb-time {
+        display: none;
+      }
+
+      .pos-cart-title {
+        font-size: 1rem;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pcard-name {
+        font-size: 0.75rem;
+        min-height: 2.4em;
+      }
+
+      .catalog-bar .btn-yellow {
+        padding-left: 12px;
+        padding-right: 12px;
+        font-size: 0.8125rem;
+      }
+
+      .hist-daily-sum {
+        font-size: 1.1rem;
+      }
+    }
+
+    /* HP sangat kecil */
+    @media (max-width: 359px) {
+      .pos-user-name {
+        font-size: 0.6875rem;
+      }
+
+      .pos-user {
+        max-width: 110px;
+      }
+
+      .cash-quick-btn {
+        flex: 1 1 calc(50% - 4px);
+        text-align: center;
+      }
+
+      .product-grid {
+        gap: 8px;
+      }
+    }
+
+    /* Tablet landscape & HP landscape: dua kolom lagi */
+    @media (max-width: 839px) and (orientation: landscape) and (min-height: 420px) {
+      .pos-work {
+        flex-direction: row;
+      }
+
+      .pos-cart-col {
+        width: clamp(240px, 36vw, 320px);
+        max-height: none;
+        border-bottom: none;
+        border-right: 1px solid var(--pos-border);
+      }
+
+      .pos-catalog-col {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .pos-catalog-inner {
+        min-height: 0;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+        min-height: 140px;
+      }
+
+      .modal {
+        align-items: center;
+        padding: 12px;
+      }
+
+      .modal-card {
+        border-radius: 14px;
+        max-height: min(88dvh, 560px);
+        margin-top: 0;
+      }
+    }
+
+    /* Landscape pendek (mis. HP landscape sempit) */
+    @media (max-height: 420px) and (orientation: landscape) {
+      .pos-cart-col {
+        max-height: 55dvh;
+      }
+
+      .pos-topbar {
+        padding-top: 4px;
+        padding-bottom: 4px;
+      }
+
+      .pos-crumb-time {
+        display: none;
+      }
+    }
+
+    /* Tablet lebar (768–839) tetap stack kecuali landscape di atas */
+    @media (min-width: 600px) and (max-width: 839px) and (orientation: portrait) {
+      .pos-cart-col {
+        max-height: min(38dvh, 360px);
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="pos-app">
+    <header class="pos-topbar">
+      <div class="pos-topbar-left">
+        <button type="button" class="pos-menu-ico" aria-label="Menu" title="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="pos-crumb"><strong>POS</strong> › Kasir</div>
+          <span class="pos-crumb-time" id="dtEl"></span>
+        </div>
+      </div>
+      <div class="pos-topbar-right">
+        <button type="button" class="pos-icon-btn" id="histOpenBtn" title="Riwayat struk" aria-label="Riwayat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </button>
+        <button type="button" class="pos-icon-btn" title="Notifikasi" aria-label="Notifikasi">
+          <span class="pos-bell-dot" aria-hidden="true"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        </button>
+        <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false" title="Tema">
+          <span class="theme-ico-wrap" aria-hidden="true">
+            <span class="theme-ico-stage">
+              <span class="theme-sym theme-sym--sun">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+              </span>
+              <span class="theme-sym theme-sym--moon">
+                <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3a7.002 7.002 0 009.79 9.79z"/></svg>
+              </span>
+            </span>
+          </span>
+          <span class="theme-label">Siang</span>
+        </button>
+        <div class="pos-user" title="Outlet">
+          <div class="pos-avatar" aria-hidden="true">
+            <span id="avatarFallback">KO</span>
+            <img id="brandLogoEl" src="logo_opung.jpeg" alt="" width="34" height="34" decoding="async" />
+          </div>
+          <div class="pos-user-txt">
+            <div class="pos-user-name">KOPI OPUNG</div>
+            <div class="pos-user-sub">Coffee · Football · Holiday</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="pos-work">
+      <aside class="pos-cart-col">
+        <div class="pos-cart-head">
+          <h1 class="pos-cart-title">Pos Restoran</h1>
+          <p class="pos-cart-sub">Ringkasan pesanan</p>
+        </div>
+        <div class="pos-cart-scroll" id="cartLines"></div>
+        <div class="pos-cart-foot">
+          <div class="cart-total">
+            <span class="cart-total-lbl">Total</span>
+            <span class="cart-total-val" id="cartTotalVal">Rp 0</span>
+          </div>
+          <label class="visually-hidden" for="paymentMethod">Metode bayar</label>
+          <select class="pay-select" id="paymentMethod" aria-label="Metode pembayaran">
+            <option value="cash">Tunai</option>
+            <option value="qris">QRIS</option>
+            <option value="card">Kartu</option>
+            <option value="transfer">Transfer</option>
+          </select>
+          <div class="cash-panel" id="cashPanel" hidden>
+            <label class="cash-panel-lbl" for="cashReceived">Uang diterima</label>
+            <input type="text" class="cash-received" id="cashReceived" inputmode="numeric" placeholder="Contoh: 50000" autocomplete="off" />
+            <div class="cash-quick">
+              <button type="button" class="cash-quick-btn" data-cash-quick="20000">20rb</button>
+              <button type="button" class="cash-quick-btn" data-cash-quick="50000">50rb</button>
+              <button type="button" class="cash-quick-btn" data-cash-quick="100000">100rb</button>
+              <button type="button" class="cash-quick-btn" data-cash-quick="pas">Pas</button>
+            </div>
+            <div class="cash-change-row">
+              <span class="cash-change-lbl">Kembalian</span>
+              <span class="cash-change-val" id="cashChangeVal">—</span>
+            </div>
+          </div>
+          <div class="cart-links">
+            <button type="button" class="cart-link" id="saveHistoryBtn">Simpan ke riwayat</button>
+            <button type="button" class="cart-link" id="clearHistoryBtn">Kosongkan riwayat</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="pos-catalog-col">
+        <div class="pos-catalog-inner">
+          <div class="pos-search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="search" id="productSearch" placeholder="Cari produk di sini" autocomplete="off" />
+          </div>
+          <div class="cat-pills" id="categoryPills"></div>
+          <div class="product-grid" id="productGrid"></div>
+          <div class="catalog-bar">
+            <button type="button" class="btn-yellow" id="strukOpenBtn">Struk</button>
+            <button type="button" class="btn-pay" id="payBtn" disabled>Bayar</button>
+            <button type="button" class="btn-plus" id="customItemBtn" title="Tambah item kustom" aria-label="Tambah item kustom">+</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal" id="strukModal" hidden>
+    <div class="modal-back" data-close="struk"></div>
+    <div class="modal-card" role="dialog" aria-labelledby="strukModalTitle">
+      <div class="modal-head">
+        <span id="strukModalTitle">Struk</span>
+        <button type="button" class="modal-close" data-close="struk" aria-label="Tutup">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="story-content" id="storyEl">Belum ada pesanan.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="histModal" hidden>
+    <div class="modal-back" data-close="hist"></div>
+    <div class="modal-card" role="dialog" aria-labelledby="histModalTitle">
+      <div class="modal-head">
+        <span id="histModalTitle">Riwayat struk</span>
+        <button type="button" class="modal-close" data-close="hist" aria-label="Tutup">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="hist-hint">Otomatis tercatat saat <strong>Bayar</strong> jika masih ada pesanan; Anda juga bisa simpan manual. Riwayat di perangkat ini. Cloud: komentar <code>FIREBASE_SYNC_ROOT</code> di skrip.</p>
+        <p class="hist-sync-meta" id="histSyncMeta" hidden></p>
+        <div id="historyEl" class="hist-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const THEME_KEY = "kasir-theme";
+
+    function applyTheme(theme) {
+      var root = document.documentElement;
+      root.setAttribute("data-theme", theme);
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      var meta = document.getElementById("metaTheme");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0f1419" : "#ffffff");
+      var btn = document.getElementById("themeBtn");
+      if (btn) {
+        var isDark = theme === "dark";
+        btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+        btn.setAttribute("title", isDark ? "Mode siang" : "Mode malam");
+        var label = btn.querySelector(".theme-label");
+        if (label) label.textContent = isDark ? "Malam" : "Siang";
+      }
+    }
+
+    (function initThemeToggle() {
+      var btn = document.getElementById("themeBtn");
+      if (!btn) return;
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+      var img = document.getElementById("brandLogoEl");
+      var fb = document.getElementById("avatarFallback");
+      if (img) {
+        function markLoaded() {
+          if (img.naturalWidth > 0) {
+            img.classList.add("is-loaded");
+            if (fb) fb.style.display = "none";
+          }
+        }
+        img.addEventListener("load", markLoaded);
+        img.addEventListener("error", function () {
+          img.style.display = "none";
+          if (fb) fb.style.display = "grid";
+        });
+        if (img.complete) markLoaded();
+      }
+    })();
+
+    const MENU = (function () {
+      const out = [];
+      let id = 0;
+      function add(column, category, name, price, addons) {
+        out.push({ id: id++, column, category, name, price, qty: 0, addons: addons || [] });
+      }
+      function makananAddons() {
+        return [
+          { id: "nasi", label: "+ Tambah Nasi", price: 5000, checked: false, qty: 0 },
+          { id: "telur", label: "+ Tambah Telur", price: 3000, checked: false, qty: 0 },
+        ];
+      }
+      const L = "left";
+      const R = "right";
+
+      add(L, "BASED ESPRESSO", "Espresso", 10000);
+      add(L, "BASED ESPRESSO", "Americano / Long Black", 12000);
+      add(L, "BASED ESPRESSO", "Sanger", 15000);
+      add(L, "BASED ESPRESSO", "Affogato", 15000);
+      add(L, "BASED ESPRESSO", "Kopi Lemon", 15000);
+      add(L, "BASED ESPRESSO", "Cappuccino", 17000);
+      add(L, "BASED ESPRESSO", "Cafe Latte", 17000);
+      add(L, "BASED ESPRESSO", "Vanilla Latte", 18000);
+      add(L, "BASED ESPRESSO", "Caramel Latte", 18000);
+      add(L, "BASED ESPRESSO", "Hazelnut Latte", 18000);
+      add(L, "BASED ESPRESSO", "Pandan Latte", 18000);
+      add(L, "BASED ESPRESSO", "Caramel Macchiato", 20000);
+
+      add(L, "NON COFFE", "Taro", 18000);
+      add(L, "NON COFFE", "Matcha", 18000);
+      add(L, "NON COFFE", "Red Velvet", 18000);
+      add(L, "NON COFFE", "Chocolate", 18000);
+      add(L, "NON COFFE", "Chocolate-Vanilla", 18000);
+
+      add(R, "MILK BASED", "Susu Vanilla", 15000);
+      add(R, "MILK BASED", "Susu Caramel", 15000);
+      add(R, "MILK BASED", "Susu Pandan", 15000);
+      add(R, "MILK BASED", "Susu Hazelnut", 15000);
+      add(R, "MILK BASED", "Susu Strawberry", 15000);
+
+      add(R, "MOCKTAIL", "Sunset Yellow", 18000);
+      add(R, "MOCKTAIL", "Blue Soft Green", 18000);
+      add(R, "MOCKTAIL", "Fresh Chew", 18000);
+
+      add(R, "TEA", "Lemon Tea", 15000);
+
+      add(R, "SIGNATURE", "KOPI OPUNG", 20000);
+      add(R, "SIGNATURE", "SANGER DREAM", 20000);
+      add(R, "SIGNATURE", "MOCCHACINO", 20000);
+      add(R, "SIGNATURE", "ESPRESSO MADU", 18000);
+
+      add(R, "MAKANAN", "Nasi Goreng", 10000, makananAddons());
+      add(R, "MAKANAN", "Ayam Sambal Judes", 12000, makananAddons());
+      add(R, "MAKANAN", "Mie Goreng", 10000, makananAddons());
+      add(R, "MAKANAN", "Mie Kuah", 10000, makananAddons());
+
+      add(R, "SNACK", "Pop Mie", 8000);
+      add(R, "SNACK", "Nuget", 10000);
+      add(R, "SNACK", "Sosis", 10000);
+
+      return out;
+    })();
+
+    const CATEGORY_ICONS = {
+      "BASED ESPRESSO": "☕",
+      "NON COFFE": "🧋",
+      "MILK BASED": "🥛",
+      "MOCKTAIL": "🍹",
+      "TEA": "🫖",
+      "SIGNATURE": "✨",
+      "MAKANAN": "🍛",
+      "SNACK": "🍜",
+      "LAINNYA": "➕",
+    };
+
+    function categoryThumb(cat) {
+      return CATEGORY_ICONS[cat] || "🥤";
+    }
+
+    const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    const FIREBASE_SYNC_ROOT = "";
+
+    const SYNC_ROOM_STORAGE = "kasir-sync-room-id";
+    const HISTORY_KEY = "kasir-struk-history-v1";
+    const HISTORY_MAX = 80;
+
+    let remotePushTimer = null;
+    let posFilterCat = "SEMUA";
+    let posSearch = "";
+    let flashMenuId = null;
+    let bumpMenuId = null;
+
+    function normalizeRoomId(str) {
+      return String(str || "").trim().replace(/[/.#$\[\]]/g, "-").slice(0, 80) || "default";
+    }
+
+    function getSyncRoom() {
+      let fromUrl = null;
+      try { fromUrl = new URLSearchParams(location.search).get("ruang"); } catch (e) {}
+      if (fromUrl && fromUrl.trim()) {
+        const r = normalizeRoomId(fromUrl);
+        try { localStorage.setItem(SYNC_ROOM_STORAGE, r); } catch (e) {}
+        return r;
+      }
+      try {
+        let r = localStorage.getItem(SYNC_ROOM_STORAGE);
+        if (!r) {
+          r = "w-" + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "").slice(0, 12) : String(Date.now()) + Math.random().toString(16).slice(2, 8));
+          localStorage.setItem(SYNC_ROOM_STORAGE, r);
+        }
+        return normalizeRoomId(r);
+      } catch (e) {
+        return "w-local";
+      }
+    }
+
+    function ensureSyncRoomInUrl() {
+      if (!String(FIREBASE_SYNC_ROOT).trim()) return;
+      try {
+        const url = new URL(location.href);
+        if (!url.searchParams.get("ruang")) {
+          url.searchParams.set("ruang", getSyncRoom());
+          history.replaceState({}, "", url.toString());
+        }
+      } catch (e) {}
+    }
+
+    function remoteHistUrl() {
+      const root = String(FIREBASE_SYNC_ROOT).trim().replace(/\/+$/, "").replace(/\.json$/i, "");
+      if (!root) return null;
+      const room = encodeURIComponent(getSyncRoom());
+      return root + "/" + room + ".json";
+    }
+
+    function mergeHistoryLists(a, b) {
+      const map = new Map();
+      for (const arr of [a || [], b || []]) {
+        if (!Array.isArray(arr)) continue;
+        for (const e of arr) {
+          if (!e || typeof e.id !== "number") continue;
+          const prev = map.get(e.id);
+          if (!prev) map.set(e.id, e);
+          else {
+            const tNew = new Date(e.iso).getTime();
+            const tOld = new Date(prev.iso).getTime();
+            if (tNew >= tOld) map.set(e.id, e);
+          }
+        }
+      }
+      return Array.from(map.values())
+        .sort((x, y) => new Date(y.iso) - new Date(x.iso))
+        .slice(0, HISTORY_MAX);
+    }
+
+    async function fetchRemoteHistory() {
+      const url = remoteHistUrl();
+      if (!url) return [];
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const j = await res.json();
+        return Array.isArray(j) ? j : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function flushRemotePush() {
+      const url = remoteHistUrl();
+      if (!url) return;
+      clearTimeout(remotePushTimer);
+      remotePushTimer = null;
+      let body = [];
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        body = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(body)) body = [];
+      } catch (e) {
+        body = [];
+      }
+      try {
+        await fetch(url, {
+          method: "PUT",
+          body: JSON.stringify(body),
+          headers: { "Content-Type": "application/json" },
+        });
+      } catch (e) {}
+    }
+
+    function scheduleRemotePush() {
+      if (!remoteHistUrl()) return;
+      clearTimeout(remotePushTimer);
+      remotePushTimer = setTimeout(function () { flushRemotePush(); }, 650);
+    }
+
+    async function syncPullMergeOnLoad() {
+      if (!remoteHistUrl()) return;
+      const remote = await fetchRemoteHistory();
+      let local = [];
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const p = raw ? JSON.parse(raw) : [];
+        local = Array.isArray(p) ? p : [];
+      } catch (e) {
+        local = [];
+      }
+      const merged = mergeHistoryLists(local, remote);
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(merged)); } catch (e) {}
+      await flushRemotePush();
+    }
+
+    function updateHistSyncMeta() {
+      const el = document.getElementById("histSyncMeta");
+      if (!el) return;
+      if (!String(FIREBASE_SYNC_ROOT).trim()) {
+        el.hidden = true;
+        return;
+      }
+      el.hidden = false;
+      el.textContent = "Sinkron aktif. Buka URL sama di perangkat lain (?ruang=): " + location.href.split("#")[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function readHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (!raw) return [];
+        const p = JSON.parse(raw);
+        return Array.isArray(p) ? p : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeHistory(arr) {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch (e) {}
+      scheduleRemotePush();
+    }
+
+    const PAYMENT_LABELS = { cash: "Tunai", qris: "QRIS", card: "Kartu", transfer: "Transfer" };
+
+    function getSelectedPayment() {
+      const pay = document.getElementById("paymentMethod");
+      if (!pay) return { value: "cash", label: "Tunai" };
+      const opt = pay.options[pay.selectedIndex];
+      return { value: pay.value, label: opt ? opt.text : "Tunai" };
+    }
+
+    function paymentLabelForEntry(entry) {
+      if (entry.paymentLabel) return entry.paymentLabel;
+      if (entry.paymentMethod && PAYMENT_LABELS[entry.paymentMethod]) return PAYMENT_LABELS[entry.paymentMethod];
+      return "—";
+    }
+
+    function strukPayHtml(label) {
+      return (
+        `<div class="struk-pay">` +
+        `<span class="struk-pay-lbl">Metode pembayaran</span>` +
+        `<span class="struk-pay-val">${escapeHtml(label)}</span>` +
+        `</div>`
+      );
+    }
+
+    function getCartTotal() {
+      return MENU.reduce((a, m) => a + rowTotal(m), 0);
+    }
+
+    function isCashPayment() {
+      return getSelectedPayment().value === "cash";
+    }
+
+    function parseCashInput() {
+      const el = document.getElementById("cashReceived");
+      if (!el) return 0;
+      return parseInt(String(el.value).replace(/\D/g, ""), 10) || 0;
+    }
+
+    function clearCashInput() {
+      const el = document.getElementById("cashReceived");
+      if (el) el.value = "";
+      updateCashPanel();
+    }
+
+    function updateCashPanel() {
+      const panel = document.getElementById("cashPanel");
+      const total = getCartTotal();
+      const show = isCashPayment() && total > 0;
+      if (panel) panel.hidden = !show;
+
+      const changeEl = document.getElementById("cashChangeVal");
+      if (!changeEl) return;
+
+      if (!show) {
+        changeEl.textContent = "—";
+        changeEl.classList.remove("is-ok", "is-short");
+        return;
+      }
+
+      const received = parseCashInput();
+      if (received <= 0) {
+        changeEl.textContent = "—";
+        changeEl.classList.remove("is-ok", "is-short");
+        return;
+      }
+
+      const change = received - total;
+      if (change < 0) {
+        changeEl.textContent = "Kurang " + fmt(Math.abs(change));
+        changeEl.classList.add("is-short");
+        changeEl.classList.remove("is-ok");
+      } else {
+        changeEl.textContent = fmt(change);
+        changeEl.classList.add("is-ok");
+        changeEl.classList.remove("is-short");
+      }
+    }
+
+    function strukCashHtml(received, kembalian) {
+      if (!received || received <= 0) return "";
+      return (
+        `<div class="struk-pay"><span class="struk-pay-lbl">Uang diterima</span><span class="struk-pay-val">${fmt(received)}</span></div>` +
+        `<div class="struk-pay struk-pay--change"><span class="struk-pay-lbl">Kembalian</span><span class="struk-pay-val">${fmt(Math.max(0, kembalian || 0))}</span></div>`
+      );
+    }
+
+    function isSameLocalDay(iso, refDate) {
+      const d = new Date(iso);
+      return (
+        d.getFullYear() === refDate.getFullYear() &&
+        d.getMonth() === refDate.getMonth() &&
+        d.getDate() === refDate.getDate()
+      );
+    }
+
+    function aggregateDailySold(dayEntries) {
+      const map = new Map();
+      function bump(key, name, qty, isAddon) {
+        if (!qty) return;
+        const prev = map.get(key) || { name, qty: 0, isAddon: !!isAddon };
+        prev.qty += qty;
+        map.set(key, prev);
+      }
+      for (const entry of dayEntries) {
+        if (!Array.isArray(entry.items)) continue;
+        for (const item of entry.items) {
+          bump("m:" + item.name, item.name, item.qty || 0, false);
+          for (const ad of item.addons || []) {
+            const short = String(ad.label).replace(/^\+\s*/, "");
+            bump("a:" + short, short, ad.qty || 0, true);
+          }
+        }
+      }
+      return Array.from(map.values())
+        .filter((x) => x.qty > 0)
+        .sort((a, b) => {
+          if (a.isAddon !== b.isAddon) return a.isAddon ? 1 : -1;
+          return b.qty - a.qty || a.name.localeCompare(b.name, "id");
+        });
+    }
+
+    function computeDailyTotal(list, refDate) {
+      const dayEntries = list.filter((e) => isSameLocalDay(e.iso, refDate));
+      return {
+        total: dayEntries.reduce((s, e) => s + (e.totalHarga || 0), 0),
+        count: dayEntries.length,
+        sold: aggregateDailySold(dayEntries),
+      };
+    }
+
+    function dailySoldListHtml(sold) {
+      if (!sold.length) {
+        return (
+          `<div class="hist-daily-sold">` +
+          `<span class="hist-daily-sold-lbl">Yang terjual hari ini</span>` +
+          `<p class="hist-daily-meta" style="margin:0">Belum ada item tercatat.</p>` +
+          `</div>`
+        );
+      }
+      const rows = sold
+        .map(
+          (row) =>
+            `<li class="hist-daily-li">` +
+            `<span class="hist-daily-li-name${row.isAddon ? " is-addon" : ""}">${escapeHtml(row.name)}</span>` +
+            `<span class="hist-daily-li-qty">× ${row.qty}</span>` +
+            `</li>`
+        )
+        .join("");
+      return (
+        `<div class="hist-daily-sold">` +
+        `<span class="hist-daily-sold-lbl">Yang terjual hari ini</span>` +
+        `<ul class="hist-daily-list">${rows}</ul>` +
+        `</div>`
+      );
+    }
+
+    function buildHistoryEntry() {
+      const ordered = MENU.filter((m) => m.qty > 0);
+      if (!ordered.length) return null;
+      const now = new Date();
+      const pay = getSelectedPayment();
+      const totalHarga = MENU.reduce((a, m) => a + rowTotal(m), 0);
+      let cashReceived = null;
+      let kembalian = null;
+      if (pay.value === "cash") {
+        const received = parseCashInput();
+        if (received > 0) {
+          cashReceived = received;
+          kembalian = Math.max(0, received - totalHarga);
+        }
+      }
+      return {
+        id: now.getTime(),
+        iso: now.toISOString(),
+        paymentMethod: pay.value,
+        paymentLabel: pay.label,
+        cashReceived,
+        kembalian,
+        items: ordered.map((m) => ({
+          name: m.name,
+          qty: m.qty,
+          price: m.price,
+          addons: (m.addons || [])
+            .filter((ad) => ad.checked && ad.qty > 0)
+            .map((ad) => ({ label: ad.label, qty: ad.qty, price: ad.price })),
+        })),
+        totalItem: ordered.reduce((a, m) => a + m.qty, 0),
+        totalHarga,
+      };
+    }
+
+    function historyEntryBodyHtml(entry) {
+      const d = new Date(entry.iso);
+      const dateLong = `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+      const time = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const itemsHtml = entry.items.map((m) => {
+        const addonLines = (m.addons || []).map((ad) => {
+          const short = String(ad.label).replace(/^\+\s*/, "");
+          return `${escapeHtml(short)} ×${ad.qty}`;
+        });
+        const addonHtml = addonLines.length
+          ? `<div class="struk-li-addon">Tambahan: ${addonLines.join(" · ")}</div>`
+          : "";
+        return `<li class="struk-li"><div class="struk-li-top"><span class="struk-li-name">${escapeHtml(m.name)}</span><span class="struk-li-qty">× ${m.qty}</span></div>${addonHtml}</li>`;
+      }).join("");
+      return (
+        `<div class="struk-stack">` +
+        `<div class="struk-when">${escapeHtml(dateLong)}<span class="struk-when-dot" aria-hidden="true">·</span>${escapeHtml(time)} WIB</div>` +
+        `<ul class="struk-ul" aria-label="Rincian pesanan, ${entry.totalItem} item">${itemsHtml}</ul>` +
+        `<div class="struk-total"><span class="struk-total-lbl">Total</span><span class="struk-sum">${fmt(entry.totalHarga)}</span></div>` +
+        strukPayHtml(paymentLabelForEntry(entry)) +
+        strukCashHtml(entry.cashReceived, entry.kembalian) +
+        `</div>`
+      );
+    }
+
+    function pushHistory(entry) {
+      let list = readHistory();
+      list.unshift(entry);
+      if (list.length > HISTORY_MAX) list = list.slice(0, HISTORY_MAX);
+      writeHistory(list);
+      renderHistory();
+    }
+
+    function deleteHistoryEntry(id) {
+      writeHistory(readHistory().filter((e) => e.id !== id));
+      renderHistory();
+    }
+
+    function clearAllHistory() {
+      if (!confirm(String(FIREBASE_SYNC_ROOT).trim()
+        ? "Hapus semua riwayat di perangkat ini dan di cloud?"
+        : "Hapus semua riwayat di perangkat ini?")) return;
+      writeHistory([]);
+      clearTimeout(remotePushTimer);
+      remotePushTimer = null;
+      void flushRemotePush();
+      renderHistory();
+    }
+
+    function formatHistoryCardSummary(entry) {
+      const d = new Date(entry.iso);
+      const dateShort = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+      const time = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      return {
+        dateLine: `${DAYS[d.getDay()]}, ${dateShort}`,
+        timeLine: `${time} · ${entry.totalItem} item`,
+      };
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("historyEl");
+      if (!el) return;
+      const list = readHistory();
+      if (!list.length) {
+        el.innerHTML = '<p class="hist-empty">Belum ada riwayat tersimpan.</p>';
+        return;
+      }
+      const now = new Date();
+      const daily = computeDailyTotal(list, now);
+      const dailyHtml =
+        daily.count > 0
+          ? `<div class="hist-daily" role="status">` +
+            `<span class="hist-daily-lbl">Total hari ini</span>` +
+            `<span class="hist-daily-meta">${escapeHtml(DAYS[now.getDay()])}, ${now.getDate()} ${escapeHtml(MONTHS[now.getMonth()])} ${now.getFullYear()} · ${daily.count} transaksi</span>` +
+            `<span class="hist-daily-sum">${fmt(daily.total)}</span>` +
+            dailySoldListHtml(daily.sold) +
+            `</div>`
+          : "";
+      el.innerHTML =
+        dailyHtml +
+        list
+        .map((entry) => {
+          const { dateLine, timeLine } = formatHistoryCardSummary(entry);
+          const bid = Number(entry.id);
+          const body = historyEntryBodyHtml(entry);
+          return (
+            `<details class="hist-card">` +
+            `<summary><div class="hist-card-meta"><span class="hist-card-date">${escapeHtml(dateLine)}</span>` +
+            `<span class="hist-card-time">${escapeHtml(timeLine)}</span></div>` +
+            `<span class="hist-card-sum">${fmt(entry.totalHarga)}</span></summary>` +
+            `<div class="hist-card-body">${body}` +
+            `<button type="button" class="hist-card-del" onclick="deleteHistoryEntry(${bid})">Hapus</button></div>` +
+            `</details>`
+          );
+        })
+        .join("");
+    }
+
+    function updateSaveHistoryBtn() {
+      const btn = document.getElementById("saveHistoryBtn");
+      if (!btn) return;
+      btn.disabled = !MENU.some((m) => m.qty > 0);
+    }
+
+    function updatePayBtn() {
+      const btn = document.getElementById("payBtn");
+      if (!btn) return;
+      const total = MENU.reduce((a, m) => a + rowTotal(m), 0);
+      btn.disabled = total <= 0;
+    }
+
+    function saveCurrentToHistory() {
+      const entry = buildHistoryEntry();
+      if (!entry) {
+        alert("Belum ada pesanan untuk disimpan ke riwayat.");
+        return;
+      }
+      pushHistory(entry);
+    }
+
+    function fmt(n) {
+      return "Rp " + n.toLocaleString("id-ID");
+    }
+
+    function updateDatetime() {
+      const now = new Date();
+      const el = document.getElementById("dtEl");
+      if (el) {
+        el.textContent =
+          `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()} · ` +
+          now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+    }
+    updateDatetime();
+    setInterval(updateDatetime, 1000);
+
+    function addonTotal(ad) {
+      return ad.checked ? ad.price * ad.qty : 0;
+    }
+
+    function rowTotal(m) {
+      if (m.qty === 0) return 0;
+      const addonSum = (m.addons || []).reduce((a, ad) => a + addonTotal(ad), 0);
+      return m.price * m.qty + addonSum;
+    }
+
+    function orderedCategories() {
+      const seen = new Set();
+      const order = [];
+      for (const m of MENU) {
+        if (!seen.has(m.category)) {
+          seen.add(m.category);
+          order.push(m.category);
+        }
+      }
+      return order;
+    }
+
+    function filteredProducts() {
+      const q = posSearch.trim().toLowerCase();
+      return MENU.filter((m) => {
+        if (posFilterCat && posFilterCat !== "SEMUA" && m.category !== posFilterCat) return false;
+        if (!q) return true;
+        return m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q);
+      });
+    }
+
+    function renderCategoryPills() {
+      const el = document.getElementById("categoryPills");
+      if (!el) return;
+      const cats = ["SEMUA"].concat(orderedCategories());
+      el.innerHTML = cats
+        .map((c) => {
+          const active = c === posFilterCat ? " is-active" : "";
+          const label = c === "SEMUA" ? "SEMUA" : escapeHtml(c);
+          return `<button type="button" class="cat-pill${active}" data-cat="${escapeHtml(c)}">${label}</button>`;
+        })
+        .join("");
+      el.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          posFilterCat = btn.getAttribute("data-cat") || "SEMUA";
+          renderCategoryPills();
+          renderProductGrid();
+        });
+      });
+    }
+
+    function renderProductGrid() {
+      const el = document.getElementById("productGrid");
+      if (!el) return;
+      const list = filteredProducts();
+      el.innerHTML = list
+        .map((m) => {
+          const thumb = categoryThumb(m.category);
+          const pulse = flashMenuId === m.id ? " row-updated" : "";
+          const bump = bumpMenuId === m.id ? " bump" : "";
+          const addonBlock =
+            m.qty > 0 && m.addons && m.addons.length
+              ? "" /* addons shown in cart only */
+              : "";
+          return (
+            `<div class="pcard${pulse}" data-mid="${m.id}">` +
+            `<div class="pcard-thumb" aria-hidden="true">${thumb}</div>` +
+            `<div class="pcard-name">${escapeHtml(m.name)}</div>` +
+            `<div class="pcard-price">${fmt(m.price)}</div>` +
+            `<div class="pcard-actions">` +
+            `<button type="button" class="pcard-btn" onclick="changeQty(${m.id},-1)" aria-label="Kurangi">−</button>` +
+            `<span class="pcard-qty${bump}">${m.qty}</span>` +
+            `<button type="button" class="pcard-btn" onclick="changeQty(${m.id},1)" aria-label="Tambah">+</button>` +
+            `</div>${addonBlock}</div>`
+          );
+        })
+        .join("");
+    }
+
+    function cartLineHtml(m) {
+      const addonBlock =
+        m.qty > 0 && m.addons && m.addons.length
+          ? `<div class="addon-block">${m.addons.map((ad) => `
+        <div class="addon-row">
+          <input type="checkbox" class="addon-check" id="c_${m.id}_${ad.id}" ${ad.checked ? "checked" : ""} onchange="toggleAddon(${m.id},'${ad.id}')">
+          <label class="addon-label" for="c_${m.id}_${ad.id}">${escapeHtml(ad.label)} · ${fmt(ad.price)}</label>
+          ${ad.checked ? `<div class="addon-mini">
+            <button type="button" class="aqbtn" onclick="changeAddon(${m.id},'${ad.id}',-1)">−</button>
+            <span class="cart-qty">${ad.qty}</span>
+            <button type="button" class="aqbtn" onclick="changeAddon(${m.id},'${ad.id}',1)">+</button>
+            <span style="font-weight:600;font-size:0.75rem;margin-left:4px">${fmt(ad.price * ad.qty)}</span>
+          </div>` : `<span style="margin-left:auto;font-size:0.75rem;opacity:.4">—</span>`}
+        </div>`).join("")}</div>`
+          : "";
+      return (
+        `<div class="cart-line" data-cart-mid="${m.id}">` +
+        `<div class="cart-line-top">` +
+        `<span class="cart-line-name">${escapeHtml(m.name)}</span>` +
+        `<span class="cart-line-price">${fmt(rowTotal(m))}</span>` +
+        `</div>` +
+        `<div class="cart-line-note">${fmt(m.price)} satuan · ${m.qty} ×</div>` +
+        `<div class="cart-line-ctrl">` +
+        `<button type="button" class="cart-mini-btn" onclick="changeQty(${m.id},-1)">−</button>` +
+        `<span class="cart-qty">${m.qty}</span>` +
+        `<button type="button" class="cart-mini-btn" onclick="changeQty(${m.id},1)">+</button>` +
+        `</div>${addonBlock}</div>`
+      );
+    }
+
+    function renderCart() {
+      const el = document.getElementById("cartLines");
+      const totalEl = document.getElementById("cartTotalVal");
+      if (!el) return;
+      const ordered = MENU.filter((m) => m.qty > 0);
+      if (!ordered.length) {
+        el.innerHTML = '<p class="cart-empty">Belum ada item di keranjang.<br/>Pilih produk di kanan.</p>';
+      } else {
+        el.innerHTML = ordered.map(cartLineHtml).join("");
+      }
+      const totalHarga = getCartTotal();
+      if (totalEl) totalEl.textContent = fmt(totalHarga);
+      updateCashPanel();
+    }
+
+    function renderStory() {
+      const now = new Date();
+      const ordered = MENU.filter((m) => m.qty > 0);
+      const storyEl = document.getElementById("storyEl");
+      if (!storyEl) return;
+      if (!ordered.length) {
+        storyEl.textContent = "Belum ada pesanan.";
+        return;
+      }
+      const totalItem = ordered.reduce((a, m) => a + m.qty, 0);
+      const totalHarga = getCartTotal();
+      const pay = getSelectedPayment();
+      const payLabel = pay.label;
+      const received = pay.value === "cash" ? parseCashInput() : 0;
+      const kembalian = received > 0 ? Math.max(0, received - totalHarga) : 0;
+      const time = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const dateLong = `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+      const itemsHtml = ordered.map((m) => {
+        const addonLines = (m.addons || []).filter((ad) => ad.checked && ad.qty > 0).map((ad) => {
+          const short = ad.label.replace(/^\+\s*/, "");
+          return `${escapeHtml(short)} ×${ad.qty}`;
+        });
+        const addonHtml = addonLines.length
+          ? `<div class="struk-li-addon">Tambahan: ${addonLines.join(" · ")}</div>`
+          : "";
+        return `<li class="struk-li"><div class="struk-li-top"><span class="struk-li-name">${escapeHtml(m.name)}</span><span class="struk-li-qty">× ${m.qty}</span></div>${addonHtml}</li>`;
+      }).join("");
+      storyEl.innerHTML =
+        `<div class="struk-stack">` +
+        `<div class="struk-when">${escapeHtml(dateLong)}<span class="struk-when-dot" aria-hidden="true">·</span>${escapeHtml(time)} WIB</div>` +
+        `<ul class="struk-ul" aria-label="Rincian pesanan, ${totalItem} item">${itemsHtml}</ul>` +
+        `<div class="struk-total"><span class="struk-total-lbl">Total</span><span class="struk-sum">${fmt(totalHarga)}</span></div>` +
+        strukPayHtml(payLabel) +
+        strukCashHtml(received, kembalian) +
+        `</div>`;
+    }
+
+    function render() {
+      renderCategoryPills();
+      renderProductGrid();
+      renderCart();
+      renderStory();
+      if (bumpMenuId != null) {
+        requestAnimationFrame(() => {
+          const n = document.querySelector(`[data-mid="${bumpMenuId}"] .pcard-qty`);
+          if (n) n.addEventListener("animationend", () => n.classList.remove("bump"), { once: true });
+        });
+      }
+      bumpMenuId = null;
+      flashMenuId = null;
+      updateSaveHistoryBtn();
+      updatePayBtn();
+      scheduleLayoutCatalog();
+    }
+
+    var layoutCatalogRaf = null;
+    function layoutCatalogHeights() {
+      var work = document.querySelector(".pos-work");
+      var inner = document.querySelector(".pos-catalog-inner");
+      var grid = document.getElementById("productGrid");
+      if (!work || !inner || !grid) return;
+      var workH = work.clientHeight || work.getBoundingClientRect().height;
+      if (workH < 100) {
+        workH = window.innerHeight - (document.querySelector(".pos-topbar")?.offsetHeight || 52);
+      }
+      var otherH = 0;
+      for (var i = 0; i < inner.children.length; i++) {
+        var ch = inner.children[i];
+        if (ch === grid || ch.hidden) continue;
+        otherH += ch.offsetHeight;
+      }
+      var gridH = Math.max(160, Math.floor(workH - otherH - 10));
+      grid.style.flex = "0 0 auto";
+      grid.style.height = gridH + "px";
+      grid.style.minHeight = gridH + "px";
+      grid.style.maxHeight = gridH + "px";
+    }
+
+    function scheduleLayoutCatalog() {
+      if (layoutCatalogRaf) cancelAnimationFrame(layoutCatalogRaf);
+      layoutCatalogRaf = requestAnimationFrame(function () {
+        layoutCatalogRaf = null;
+        layoutCatalogHeights();
+      });
+    }
+
+    function changeQty(id, d) {
+      MENU[id].qty = Math.max(0, MENU[id].qty + d);
+      if (MENU[id].qty === 0 && MENU[id].addons && MENU[id].addons.length) {
+        MENU[id].addons.forEach((ad) => { ad.checked = false; ad.qty = 0; });
+      }
+      flashMenuId = id;
+      bumpMenuId = id;
+      render();
+    }
+
+    function toggleAddon(mid, aid) {
+      const m = MENU[mid];
+      if (!m || !m.addons || !m.addons.length) return;
+      const ad = m.addons.find((a) => a.id === aid);
+      if (!ad) return;
+      ad.checked = !ad.checked;
+      if (ad.checked && ad.qty === 0) ad.qty = 1;
+      if (!ad.checked) ad.qty = 0;
+      flashMenuId = mid;
+      render();
+    }
+
+    function changeAddon(mid, aid, d) {
+      const m = MENU[mid];
+      if (!m || !m.addons || !m.addons.length) return;
+      const ad = m.addons.find((a) => a.id === aid);
+      if (!ad) return;
+      ad.qty = Math.max(1, ad.qty + d);
+      flashMenuId = mid;
+      render();
+    }
+
+    function checkoutPay() {
+      const total = getCartTotal();
+      if (total <= 0) return;
+      const pay = getSelectedPayment();
+      let msg = `Selesaikan pembayaran ${fmt(total)} (${pay.label})?`;
+      if (pay.value === "cash") {
+        const received = parseCashInput();
+        if (received <= 0) {
+          alert("Masukkan uang diterima untuk pembayaran tunai.");
+          document.getElementById("cashReceived")?.focus();
+          return;
+        }
+        if (received < total) {
+          alert(`Uang kurang ${fmt(total - received)}.\nTotal: ${fmt(total)} · Uang: ${fmt(received)}`);
+          document.getElementById("cashReceived")?.focus();
+          return;
+        }
+        const kembalian = received - total;
+        msg =
+          `Total: ${fmt(total)}\n` +
+          `Uang diterima: ${fmt(received)}\n` +
+          `Kembalian: ${fmt(kembalian)}\n\n` +
+          `Selesaikan pembayaran tunai?`;
+      }
+      if (!confirm(msg)) return;
+      resetAll();
+    }
+
+    function resetAll() {
+      const entry = buildHistoryEntry();
+      if (entry) pushHistory(entry);
+      MENU.forEach((m) => {
+        m.qty = 0;
+        if (m.addons && m.addons.length) m.addons.forEach((ad) => { ad.checked = false; ad.qty = 0; });
+      });
+      clearCashInput();
+      render();
+    }
+
+    function addCustomItem() {
+      const name = prompt("Nama item:");
+      if (!name || !String(name).trim()) return;
+      const pr = prompt("Harga (angka):");
+      const price = parseInt(String(pr).replace(/\D/g, ""), 10);
+      if (!price || price < 0) {
+        alert("Harga tidak valid.");
+        return;
+      }
+      const nid = MENU.reduce((mx, x) => Math.max(mx, x.id), -1) + 1;
+      MENU.push({ id: nid, column: "left", category: "LAINNYA", name: String(name).trim(), price, qty: 0, addons: [] });
+      posFilterCat = "SEMUA";
+      renderCategoryPills();
+      renderProductGrid();
+      changeQty(nid, 1);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.hidden = false;
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.hidden = true;
+    }
+
+    document.getElementById("productSearch").addEventListener("input", function (e) {
+      posSearch = e.target.value || "";
+      renderProductGrid();
+    });
+
+    document.getElementById("payBtn").addEventListener("click", checkoutPay);
+    document.getElementById("paymentMethod").addEventListener("change", function () {
+      if (!isCashPayment()) clearCashInput();
+      updateCashPanel();
+      renderStory();
+    });
+    document.getElementById("cashReceived").addEventListener("input", function () {
+      updateCashPanel();
+      renderStory();
+    });
+    document.querySelectorAll("[data-cash-quick]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const key = btn.getAttribute("data-cash-quick");
+        const input = document.getElementById("cashReceived");
+        if (!input) return;
+        if (key === "pas") {
+          input.value = String(getCartTotal());
+        } else {
+          input.value = key;
+        }
+        updateCashPanel();
+        renderStory();
+        input.focus();
+      });
+    });
+    document.getElementById("strukOpenBtn").addEventListener("click", function () {
+      renderStory();
+      openModal("strukModal");
+    });
+    document.getElementById("histOpenBtn").addEventListener("click", function () {
+      renderHistory();
+      openModal("histModal");
+    });
+    document.getElementById("customItemBtn").addEventListener("click", addCustomItem);
+
+    document.querySelectorAll("[data-close]").forEach((n) => {
+      n.addEventListener("click", function () {
+        const k = n.getAttribute("data-close");
+        if (k === "struk") closeModal("strukModal");
+        if (k === "hist") closeModal("histModal");
+      });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeModal("strukModal");
+        closeModal("histModal");
+      }
+    });
+
+    document.getElementById("saveHistoryBtn").addEventListener("click", saveCurrentToHistory);
+    document.getElementById("clearHistoryBtn").addEventListener("click", clearAllHistory);
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible" || !remoteHistUrl()) return;
+      void (async function () {
+        await syncPullMergeOnLoad();
+        renderHistory();
+      })();
+    });
+
+    window.addEventListener("resize", scheduleLayoutCatalog);
+    window.addEventListener("orientationchange", function () {
+      setTimeout(scheduleLayoutCatalog, 80);
+      setTimeout(scheduleLayoutCatalog, 350);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", scheduleLayoutCatalog);
+    }
+
+    (async function bootHistoryAndUi() {
+      ensureSyncRoomInUrl();
+      await syncPullMergeOnLoad();
+      updateHistSyncMeta();
+      renderHistory();
+      posFilterCat = "SEMUA";
+      render();
+      setTimeout(scheduleLayoutCatalog, 50);
+      setTimeout(scheduleLayoutCatalog, 400);
+    })();
+  </script>
+</body>
+</html>
